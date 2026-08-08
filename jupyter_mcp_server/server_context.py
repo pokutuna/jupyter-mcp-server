@@ -143,8 +143,7 @@ class ServerContext:
             # different from the code sandbox server. When URLs match (or document_url
             # is unset/falsy and would default to code sandbox), reuse the code sandbox auth.
             document_url = config.document_url
-            urls_match = (not document_url) or (document_url == code_sandbox_url)
-            if urls_match:
+            if not config.is_document_split():
                 self._document_password_auth = self._code_sandbox_password_auth
             elif config.document_password:
                 self._document_password_auth = JupyterPasswordAuth(document_url, config.document_password)
@@ -242,8 +241,8 @@ class ServerContext:
     def document_client(self):
         """Return an HTTP client for document server operations.
 
-        Reuse the server client when ``document_url`` is unset or matches the
-        code sandbox URL; otherwise create a client with document auth.
+        Reuse the code sandbox client when ``document_url`` is unset or matches
+        the code sandbox URL; otherwise create a client with document auth.
         """
         if not self._initialized:
             self.initialize()
@@ -251,7 +250,7 @@ class ServerContext:
             return self._document_client
         config = get_config()
         document_url = config.document_url
-        if (not document_url) or (document_url == config.code_sandbox_url):
+        if not config.is_document_split():
             return self._code_sandbox_client
         if (
             self._document_password_auth is not None

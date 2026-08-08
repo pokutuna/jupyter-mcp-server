@@ -192,7 +192,7 @@ class UseNotebookTool(BaseTool):
             from jupyter_mcp_server.config import get_config
 
             config = get_config()
-            if config.document_url and config.document_url != config.code_sandbox_url:
+            if config.is_document_split():
                 from jupyter_mcp_server.server_context import ServerContext
 
                 context = ServerContext.get_instance()
@@ -427,7 +427,7 @@ class UseNotebookTool(BaseTool):
                     # In split setups, open the file in the document server's
                     # JupyterLab, where the notebook is stored.
                     config = get_config()
-                    if config.document_url and config.document_url != config.code_sandbox_url:
+                    if config.is_document_split():
                         base_url = config.document_url
                         token = config.document_token
                     elif code_sandbox_url:

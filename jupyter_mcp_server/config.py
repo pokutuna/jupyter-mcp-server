@@ -121,8 +121,8 @@ class JupyterMCPConfig(BaseModel):
 
     # When document_url is unset, the document server is the code sandbox server.
     # These resolvers keep that fallback rule in one place; consumers that need an
-    # actual endpoint call them, while split decisions ("did the operator ask for a
-    # separate document server?") keep reading the raw fields.
+    # actual endpoint call them, while "did the operator ask for a separate document
+    # server?" is answered by is_document_split() below.
     def resolved_document_url(self) -> str:
         """Document server URL, falling back to the code sandbox server when unset."""
         return self.document_url or self.code_sandbox_url
@@ -130,6 +130,10 @@ class JupyterMCPConfig(BaseModel):
     def resolved_document_token(self) -> str | None:
         """Document server token; follows code_sandbox_token when document_url is unset."""
         return self.code_sandbox_token if not self.document_url else self.document_token
+
+    def is_document_split(self) -> bool:
+        """Check whether the document server is explicitly separate from the code sandbox."""
+        return bool(self.document_url) and self.document_url != self.code_sandbox_url
 
     def is_local_code_sandbox(self) -> bool:
         """Check if code sandbox URL is set to local."""
